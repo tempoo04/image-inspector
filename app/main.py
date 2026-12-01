@@ -29,38 +29,26 @@ from app.pages import (
     comparison,
     duplicates,
     embeddings,
+    export,
     image_quality,
     overview,
-    placeholder,
     statistics,
 )
 from app.ui_utils import human_bytes
 from core.scanner import scan_dataset
 
-PAGE_ORDER = [
-    "Overview",
-    "Dataset Browser",
-    "Statistics",
-    "Image Quality",
-    "Image Comparison",
-    "Duplicate Detection",
-    "Embedding Visualization",
-    "Export and Cleaning",
-]
-
-# title -> (issue number, one-line summary, planned bullet points)
-_PLACEHOLDERS = {
-    "Export and Cleaning": (
-        8,
-        "Build cleaned datasets and reports.",
-        [
-            "Filtered dataset copies",
-            "CSV metadata export",
-            "PDF analysis report",
-            "Source kept read-only",
-        ],
-    ),
+# Navigation label -> page render function. Order drives the sidebar radio.
+_PAGES = {
+    "Overview": overview.render,
+    "Dataset Browser": browser.render,
+    "Statistics": statistics.render,
+    "Image Quality": image_quality.render,
+    "Image Comparison": comparison.render,
+    "Duplicate Detection": duplicates.render,
+    "Embedding Visualization": embeddings.render,
+    "Export and Cleaning": export.render,
 }
+PAGE_ORDER = list(_PAGES)
 
 
 def _sidebar(cfg) -> None:
@@ -131,23 +119,7 @@ def _generate_demo(cfg, root: str) -> None:
 
 
 def _dispatch(page: str, repo, cfg) -> None:
-    if page == "Overview":
-        overview.render(repo, cfg)
-    elif page == "Dataset Browser":
-        browser.render(repo, cfg)
-    elif page == "Statistics":
-        statistics.render(repo, cfg)
-    elif page == "Image Quality":
-        image_quality.render(repo, cfg)
-    elif page == "Image Comparison":
-        comparison.render(repo, cfg)
-    elif page == "Duplicate Detection":
-        duplicates.render(repo, cfg)
-    elif page == "Embedding Visualization":
-        embeddings.render(repo, cfg)
-    else:
-        issue, summary, points = _PLACEHOLDERS[page]
-        placeholder.render(page, issue, summary, points)
+    _PAGES.get(page, overview.render)(repo, cfg)
 
 
 def main() -> None:

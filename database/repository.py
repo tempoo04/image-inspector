@@ -578,3 +578,31 @@ class Repository:
             "WHERE e.model_name = ? ORDER BY i.id",
             (model_name,),
         ).fetchall()
+
+    # -- export / cleaning (Module H) ---------------------------------------
+    def select_for_export(
+        self, filters: dict | None = None, exclude_flags: "Iterable[str]" = ()
+    ) -> list[sqlite3.Row]:
+        """All images matching *filters*, optionally dropping those carrying a flag.
+
+        Reuses the browser's filter engine. *exclude_flags* names quality flags
+        (``core.image_metrics``); an image is excluded if it carries any of them.
+        Images without computed metrics are treated as unflagged (kept). Corrupt
+        images are excluded by default unless the caller sets
+        ``include_corrupt=True`` in *filters*.
+        """
+        filters = {**(filters or {})}
+        filters.setdefault("include_corrupt", False)
+        where, params = self._build_filters(filters)
+        extra: list[str] = []
+        for flag in exclude_flags:
+            if flag not in self._METRIC_FLAGS:
+                raise ValueError(f"Unknown flag: {flag}")
+            extra.append(f"COALESCE(m.{flag}, 0) = 0")
+        if extra:
+            where = (where + " AND " if where else " WHERE ") + " AND ".join(extra)
+        return self._conn.execute(
+            f"SELECT i.* FROM images i LEFT JOIN metrics m ON m.image_id = i.id"
+            f"{where} ORDER BY i.rel_path",
+            params,
+        ).fetchall()

@@ -16,10 +16,11 @@ uploads.
 **▶️ Live demo: https://image-inspector.streamlit.app/** — open it and click
 *Generate demo dataset* in the sidebar to explore a sample.
 
-> **Status:** Runnable. Scanner + SQLite indexing, the interactive browser, a
-> statistics dashboard, image-quality analysis, side-by-side comparison,
-> exact + near-duplicate detection, and deep-feature embedding visualization
-> are done. Export is the remaining module — tracked in the
+> **Status:** Feature-complete. All eight modules are implemented — scanner +
+> SQLite indexing, the interactive browser, a statistics dashboard,
+> image-quality analysis, side-by-side comparison, exact + near-duplicate
+> detection, deep-feature embedding visualization, and dataset export /
+> cleaning. Further work is tracked in the
 > [issue tracker](https://github.com/tempoo04/image-inspector/issues).
 
 ## Architecture
@@ -105,7 +106,7 @@ The project is built in incremental, independently testable stages:
 3. **Statistics & quality** — image metrics, interactive charts, batch processing. ✅
 4. **Comparison & duplicates** — side-by-side view, exact + perceptual hashing. ✅
 5. **Embeddings** — optional deep features, PCA/UMAP, similarity search. ✅
-6. **Export** — filtered dataset copies, CSV/PDF reports, cross-platform checks.
+6. **Export** — filtered dataset copies, CSV/PDF reports, cross-platform checks. ✅
 
 Contributions are welcome at any stage — see the
 [open issues](https://github.com/tempoo04/image-inspector/issues) for scope.
