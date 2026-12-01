@@ -15,6 +15,7 @@ data/*.sqlite
 data/thumbnails/
 data/cache/
 data/sample/
+data/exports/
 *.log
 
 # Test / coverage
