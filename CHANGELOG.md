@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.0](https://github.com/tempoo04/image-inspector/compare/v0.6.0...v0.7.0) (2026-12-01)
+
+
+### Features
+
+* add Export and Cleaning (Module H) ([2c1f583](https://github.com/tempoo04/image-inspector/commit/2c1f58360cfd42f9558bf65739b04123f16a8114))
+* add Export and Cleaning (Module H) ([c674216](https://github.com/tempoo04/image-inspector/commit/c67421667d98a052bfd90da549fff878440414da))
+
+
+### Bug Fixes
+
+* contain dataset export under a managed root (CodeQL py/path-injection) ([ddcd9ce](https://github.com/tempoo04/image-inspector/commit/ddcd9ce1839fdaa542d8eb7fe8283d01904172b6))
+* prevent path traversal in dataset export copy ([a11fdb4](https://github.com/tempoo04/image-inspector/commit/a11fdb42269f0124b72a51da67b6d3aab515a82c))
+
 ## [0.6.0](https://github.com/tempoo04/image-inspector/compare/v0.5.0...v0.6.0) (2026-11-27)
 
 
