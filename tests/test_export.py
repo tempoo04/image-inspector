@@ -9,7 +9,12 @@ import pytest
 from core.image_metrics import compute_metrics_for_dataset
 from core.scanner import scan_dataset
 from database.repository import Repository
-from services.export_service import build_pdf_report, copy_images, reportlab_available
+from services.export_service import (
+    build_pdf_report,
+    copy_images,
+    reportlab_available,
+    safe_export_dir,
+)
 
 
 def _count_files(root: Path) -> int:
@@ -87,6 +92,23 @@ def test_copy_onto_source_is_skipped(class_dataset: Path, tmp_path: Path):
     assert summary.copied == 0
     assert summary.skipped == len(rows)
     assert _count_files(class_dataset) == before
+
+
+def test_safe_export_dir_contains_subfolder(tmp_path: Path):
+    base = tmp_path / "exports"
+    assert safe_export_dir(base, "clean") == (base / "clean").resolve()
+    # Nested subfolders are allowed, still under base.
+    nested = safe_export_dir(base, "a/b")
+    assert nested == (base / "a" / "b").resolve()
+
+
+def test_safe_export_dir_blocks_traversal(tmp_path: Path):
+    base = (tmp_path / "exports").resolve()
+    # '..' / anchors are stripped, so every result stays inside base.
+    for value in ("../../etc", "../../../root", "/etc/passwd", "..\\..\\win"):
+        result = safe_export_dir(base, value)
+        assert result == base or base in result.parents
+    assert safe_export_dir(base, "") == base
 
 
 def test_copy_sanitizes_traversal_label(tmp_path: Path):

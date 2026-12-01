@@ -16,7 +16,12 @@ import streamlit as st
 from app.ui_utils import class_display, human_bytes
 from core.config import AppConfig
 from database.repository import Repository
-from services.export_service import build_pdf_report, copy_images, reportlab_available
+from services.export_service import (
+    build_pdf_report,
+    copy_images,
+    reportlab_available,
+    safe_export_dir,
+)
 
 _FLAG_LABELS = {
     "is_black": "Black",
@@ -59,7 +64,7 @@ def _build_filters(repo: Repository) -> tuple[dict, list[str], bool]:
     return filters, exclude_flags, preserve == "Preserve class folders"
 
 
-def _filtered_copy(repo: Repository) -> None:
+def _filtered_copy(repo: Repository, cfg: AppConfig) -> None:
     st.subheader("Filtered copy / cleaning")
     filters, exclude_flags, preserve = _build_filters(repo)
 
@@ -67,13 +72,18 @@ def _filtered_copy(repo: Repository) -> None:
     total_bytes = sum(r["size_bytes"] for r in rows)
     st.caption(f"Matches: **{len(rows):,}** images · {human_bytes(total_bytes)}")
 
-    dest = st.text_input("Destination folder", value="exports/clean")
+    export_root = cfg.data_dir / "exports"
+    subfolder = st.text_input("Destination subfolder", value="clean")
+    # The write root is app-controlled; the operator only names a subfolder under
+    # it, sanitized so it cannot escape (no absolute paths or '..' traversal).
+    dest = safe_export_dir(export_root, subfolder.strip() or "clean")
+    st.caption(f"Copies go to `{dest}`")
     confirm = st.checkbox("Write copies to the destination (originals are left untouched)")
 
     if st.button(
         f"Copy {len(rows)} image(s)",
         type="primary",
-        disabled=not rows or not dest.strip() or not confirm,
+        disabled=not rows or not confirm,
         width="stretch",
     ):
         progress = st.progress(0.0, text="Copying…")
@@ -83,7 +93,7 @@ def _filtered_copy(repo: Repository) -> None:
                 progress.progress(min(done / total, 1.0), text=f"Copying… {done}/{total}")
 
         try:
-            summary = copy_images(rows, dest.strip(), preserve_classes=preserve, progress_cb=cb)
+            summary = copy_images(rows, dest, preserve_classes=preserve, progress_cb=cb)
         except OSError as exc:
             progress.empty()
             st.error(f"Copy failed: {exc}")
@@ -163,7 +173,7 @@ def render(repo: Repository, cfg: AppConfig) -> None:
         st.info("No dataset indexed yet. Scan a directory from the sidebar first.")
         return
 
-    _filtered_copy(repo)
+    _filtered_copy(repo, cfg)
     st.divider()
     _csv_export(repo)
     st.divider()

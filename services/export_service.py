@@ -60,6 +60,26 @@ def _within(base: Path, target: Path) -> bool:
         return False
 
 
+def safe_export_dir(base_root: str | Path, subfolder: str) -> Path:
+    """Resolve *subfolder* to a directory safely contained within *base_root*.
+
+    *base_root* is a trusted, app-controlled location (not user input).
+    *subfolder* is operator-supplied and treated as a relative path: its drive/
+    anchor and any ``.``/``..`` segments are stripped, so it can only ever name a
+    location inside *base_root*. The result is guaranteed to resolve under
+    *base_root* (raising :class:`ValueError` otherwise), which keeps exports off
+    the rest of the filesystem and gives the copy a non-tainted root.
+    """
+    base = Path(base_root).expanduser().resolve()
+    parts = [p for p in Path(subfolder).parts if p not in ("", ".", "..") and not p.endswith(":")]
+    # Drop a leading POSIX anchor ("/") if present.
+    parts = [p for p in parts if p not in ("/", "\\")]
+    target = (base / Path(*parts)).resolve() if parts else base
+    if target != base and not _within(base, target):
+        raise ValueError("destination escapes the export root")
+    return target
+
+
 def copy_images(
     rows: Sequence,
     dest_dir: str | Path,
