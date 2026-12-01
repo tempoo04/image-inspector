@@ -51,6 +51,15 @@ def _unique_target(target: Path) -> Path:
         n += 1
 
 
+def _within(base: Path, target: Path) -> bool:
+    """True if *target* resolves to a location inside the already-resolved *base*."""
+    try:
+        target.resolve().relative_to(base)
+        return True
+    except ValueError:
+        return False
+
+
 def copy_images(
     rows: Sequence,
     dest_dir: str | Path,
@@ -64,8 +73,13 @@ def copy_images(
     land directly in *dest_dir*). Missing sources and copies that would land on
     the source file itself are skipped; a collision with a *different* existing
     file is renamed rather than overwritten, so no original is ever clobbered.
+
+    Path components derived from the catalog (class label, file name) are reduced
+    to their final path segment and every write is confirmed to resolve inside
+    *dest_dir*, so a crafted label or name cannot escape the destination
+    (directory traversal). The destination itself is operator-supplied.
     """
-    dest = Path(dest_dir).expanduser()
+    dest = Path(dest_dir).expanduser().resolve()
     dest.mkdir(parents=True, exist_ok=True)
     copied = skipped = 0
     bytes_copied = 0
@@ -76,14 +90,17 @@ def copy_images(
         if not src.exists():
             skipped += 1
         else:
-            sub = (row["class_label"] or "") if preserve_classes else ""
+            # Strip any directory parts from catalog-derived names: a single
+            # safe segment each, so "../x" or absolute values cannot traverse.
+            label = (row["class_label"] or "") if preserve_classes else ""
+            sub = Path(label).name
             target_dir = dest / sub if sub else dest
-            target_dir.mkdir(parents=True, exist_ok=True)
-            target = target_dir / src.name
-            if target.resolve() == src.resolve():
-                skipped += 1  # copying onto the original — leave it be
+            base = target_dir / Path(src.name).name
+            if base.resolve() == src.resolve() or not _within(dest, base):
+                skipped += 1  # would copy onto the original, or escapes dest
             else:
-                target = _unique_target(target)
+                target = _unique_target(base)
+                target_dir.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src, target)
                 copied += 1
                 bytes_copied += src.stat().st_size

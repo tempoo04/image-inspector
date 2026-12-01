@@ -89,6 +89,26 @@ def test_copy_onto_source_is_skipped(class_dataset: Path, tmp_path: Path):
     assert _count_files(class_dataset) == before
 
 
+def test_copy_sanitizes_traversal_label(tmp_path: Path):
+    """A crafted class label with '..' must not write outside the destination."""
+    import cv2
+    import numpy as np
+
+    src = tmp_path / "src.png"
+    cv2.imwrite(str(src), np.zeros((8, 8, 3), dtype=np.uint8))
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    dest = tmp_path / "dest"
+
+    row = {"abs_path": str(src), "class_label": "../outside", "filename": "src.png"}
+    summary = copy_images([row], dest, preserve_classes=True)
+
+    assert summary.copied == 1
+    # Nothing escaped into the sibling directory; the copy stayed under dest.
+    assert _count_files(outside) == 0
+    assert _count_files(dest) == 1
+
+
 @pytest.mark.skipif(not reportlab_available(), reason="reportlab not installed")
 def test_pdf_report_bytes(class_dataset: Path, tmp_path: Path):
     from core.config import QualityThresholds
