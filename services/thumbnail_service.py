@@ -76,5 +76,7 @@ class ThumbnailService:
                 f.unlink()
                 removed += 1
             except OSError:
-                pass
+                # Skip files that can't be removed (locked / in use); clearing
+                # the cache is best-effort and a stale thumbnail is harmless.
+                continue
         return removed
