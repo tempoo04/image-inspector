@@ -10,13 +10,13 @@ from __future__ import annotations
 import logging
 
 _ROOT_NAME = "vision_explorer"
-_CONFIGURED = False
 
 
 def _configure_root(level: int) -> None:
-    global _CONFIGURED
     root = logging.getLogger(_ROOT_NAME)
-    if not _CONFIGURED:
+    # Presence of our handler is the state; avoids a module-level flag and is
+    # idempotent across repeat calls (no duplicate handlers).
+    if not root.handlers:
         handler = logging.StreamHandler()
         handler.setFormatter(
             logging.Formatter(
@@ -26,7 +26,6 @@ def _configure_root(level: int) -> None:
         )
         root.addHandler(handler)
         root.propagate = False
-        _CONFIGURED = True
     root.setLevel(level)
 
 
