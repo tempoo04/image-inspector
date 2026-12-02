@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0](https://github.com/tempoo04/image-inspector/compare/v0.7.0...v1.0.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* resolve CodeQL nits (unused global, empty except) ([35a2491](https://github.com/tempoo04/image-inspector/commit/35a249148fbe8e1b91d4ef61afa0160f32885cb1))
+
+
+### Miscellaneous Chores
+
+* release 1.0.0 ([009aa0a](https://github.com/tempoo04/image-inspector/commit/009aa0a7a5307a563d2ee5c622183c9940395e49))
+
 ## [0.7.0](https://github.com/tempoo04/image-inspector/compare/v0.6.0...v0.7.0) (2026-12-01)
 
 
