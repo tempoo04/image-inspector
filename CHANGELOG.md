@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/tempoo04/image-inspector/compare/v1.0.0...v1.0.1) (2026-12-04)
+
+
+### Documentation
+
+* add features and screenshots to README ([c023ae8](https://github.com/tempoo04/image-inspector/commit/c023ae82f03ec96e25b50a0cacbc132d98801de9))
+* add features and screenshots to README ([393d3bc](https://github.com/tempoo04/image-inspector/commit/393d3bce4b87427140c74717643c7e138c1bdfea))
+
 ## [1.0.0](https://github.com/tempoo04/image-inspector/compare/v0.7.0...v1.0.0) (2026-12-02)
 
 
