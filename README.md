@@ -16,12 +16,38 @@ uploads.
 **▶️ Live demo: https://image-inspector.streamlit.app/** — open it and click
 *Generate demo dataset* in the sidebar to explore a sample.
 
-> **Status:** Feature-complete. All eight modules are implemented — scanner +
-> SQLite indexing, the interactive browser, a statistics dashboard,
-> image-quality analysis, side-by-side comparison, exact + near-duplicate
-> detection, deep-feature embedding visualization, and dataset export /
-> cleaning. Further work is tracked in the
+> **Status:** `v1.0.0` — feature-complete. All eight analysis modules are
+> implemented, tested, and shipped. Ideas and improvements are tracked in the
 > [issue tracker](https://github.com/tempoo04/image-inspector/issues).
+
+## Screenshots
+
+| Overview dashboard | Image-quality analysis |
+| :---: | :---: |
+| [![Overview](docs/screenshots/overview.jpg)](docs/screenshots/overview.jpg) | [![Image quality](docs/screenshots/image-quality.jpg)](docs/screenshots/image-quality.jpg) |
+| **Embedding visualization** — 2-D projection coloured by class, plus cosine similarity search | |
+| [![Embeddings](docs/screenshots/embeddings.jpg)](docs/screenshots/embeddings.jpg) | |
+
+## Features
+
+- **Browse** — paginated thumbnail grid; filter by class, format, dimensions,
+  size, and aspect ratio; sort; incremental rescans that skip unchanged files.
+- **Statistics** — dimension stats, resolution / size / aspect / format / class
+  distributions, class-imbalance ratio, and CSV export.
+- **Quality analysis** — brightness, contrast, sharpness (variance of
+  Laplacian), entropy, and per-channel means via OpenCV; flags for black,
+  white, too-dark, too-bright, blurry, and too-small images; batch compute with
+  a flagged-image review grid.
+- **Comparison** — side-by-side view, perceptual-similarity score, metadata
+  diff, overlaid RGB histograms, and an absolute pixel-difference heatmap.
+- **Duplicate detection** — exact (sha256) and near-duplicate (perceptual hash)
+  grouping, reclaimable-space estimate, and CSV export. Never auto-deletes.
+- **Embedding visualization** — ResNet-18 deep features with PCA / UMAP / t-SNE
+  projection coloured by class and cosine similarity search (optional backend).
+- **Export & cleaning** — filtered, cleaned dataset copies (drop low-quality
+  images by flag), class-folder or flat layout, CSV metadata + metrics, and an
+  optional PDF report. Originals are never modified; writes stay contained under
+  a managed export root.
 
 ## Architecture
 
